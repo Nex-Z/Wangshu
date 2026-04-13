@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wangshu-postgres
+    environment:
+      POSTGRES_DB: wangshu
+      POSTGRES_USER: wangshu
+      POSTGRES_PASSWORD: wangshu
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wangshu -d wangshu"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+    container_name: wangshu-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: wangshu
+      POSTGRES_USER: wangshu
+      POSTGRES_PASSWORD: wangshu
+      GIN_MODE: release
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
