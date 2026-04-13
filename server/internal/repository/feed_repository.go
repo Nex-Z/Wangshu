@@ -47,12 +47,54 @@ func (r *FeedRepository) GetFeedByURL(feedURL string) (*model.Feed, error) {
 
 func (r *FeedRepository) ListFeeds() ([]model.Feed, error) {
 	var feeds []model.Feed
-	err := r.db.Order("updated_at DESC").Find(&feeds).Error
+	err := r.db.Order("sort_order ASC").Order("created_at ASC").Find(&feeds).Error
 	return feeds, err
+}
+
+func (r *FeedRepository) NextFeedSortOrder() (int, error) {
+	var maxOrder int
+	err := r.db.Model(&model.Feed{}).
+		Select("COALESCE(MAX(sort_order), 0)").
+		Scan(&maxOrder).
+		Error
+	return maxOrder + 1, err
 }
 
 func (r *FeedRepository) UpdateFeed(feed *model.Feed) error {
 	return r.db.Save(feed).Error
+}
+
+func (r *FeedRepository) UpdateFeedOrder(feedIDs []uint) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		for index, feedID := range feedIDs {
+			result := tx.Model(&model.Feed{}).
+				Where("id = ?", feedID).
+				Update("sort_order", index+1)
+			if result.Error != nil {
+				return result.Error
+			}
+			if result.RowsAffected == 0 {
+				return ErrNotFound
+			}
+		}
+		return nil
+	})
+}
+
+func (r *FeedRepository) DeleteFeedByID(id uint) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("feed_id = ?", id).Delete(&model.Article{}).Error; err != nil {
+			return err
+		}
+		result := tx.Delete(&model.Feed{}, id)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
 }
 
 func (r *FeedRepository) UpsertArticle(article *model.Article) error {
@@ -73,7 +115,18 @@ func (r *FeedRepository) UpsertArticle(article *model.Article) error {
 func (r *FeedRepository) ListArticlesByFeedID(feedID uint) ([]model.Article, error) {
 	var articles []model.Article
 	err := r.db.
+		Preload("Feed").
 		Where("feed_id = ?", feedID).
+		Order("published_at DESC NULLS LAST").
+		Order("created_at DESC").
+		Find(&articles).Error
+	return articles, err
+}
+
+func (r *FeedRepository) ListTimelineArticles() ([]model.Article, error) {
+	var articles []model.Article
+	err := r.db.
+		Preload("Feed").
 		Order("published_at DESC NULLS LAST").
 		Order("created_at DESC").
 		Find(&articles).Error

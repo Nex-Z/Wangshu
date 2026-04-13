@@ -22,10 +22,10 @@ class BrowseRepository {
         .toList();
   }
 
-  Future<Feed> addFeed(String url) async {
+  Future<Feed> addFeed({required String title, required String url}) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/feeds',
-      data: {'url': url},
+      data: {'title': title, 'url': url},
     );
     return Feed.fromJson(response.data?['feed'] as Map<String, dynamic>);
   }
@@ -38,6 +38,34 @@ class BrowseRepository {
     return articles
         .map((item) => Article.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<Article>> getTimelineArticles() async {
+    final response = await _dio.get<Map<String, dynamic>>('/articles');
+    final articles = response.data?['articles'] as List<dynamic>? ?? [];
+    return articles
+        .map((item) => Article.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Feed> updateFeed({
+    required int feedId,
+    required String title,
+    required String url,
+  }) async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/feeds/$feedId',
+      data: {'title': title, 'url': url},
+    );
+    return Feed.fromJson(response.data?['feed'] as Map<String, dynamic>);
+  }
+
+  Future<void> deleteFeed(int feedId) async {
+    await _dio.delete<void>('/feeds/$feedId');
+  }
+
+  Future<void> reorderFeeds(List<int> feedIds) async {
+    await _dio.put<void>('/feeds/order', data: {'feed_ids': feedIds});
   }
 
   Future<List<Article>> refreshFeed(int feedId) async {

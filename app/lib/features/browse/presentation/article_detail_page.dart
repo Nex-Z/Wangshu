@@ -25,8 +25,8 @@ class ArticleDetailPage extends StatelessWidget {
                 const Text('文章需要从列表进入'),
                 const SizedBox(height: 18),
                 ElevatedButton(
-                  onPressed: () => context.go('/browse'),
-                  child: const Text('回到浏览'),
+                  onPressed: () => context.go('/subscriptions'),
+                  child: const Text('回到订阅'),
                 ),
               ],
             ),

@@ -2,6 +2,8 @@ class Article {
   const Article({
     required this.id,
     required this.feedId,
+    required this.sourceTitle,
+    required this.sourceUrl,
     required this.title,
     required this.content,
     required this.summary,
@@ -12,6 +14,8 @@ class Article {
 
   final int id;
   final int feedId;
+  final String sourceTitle;
+  final String sourceUrl;
   final String title;
   final String content;
   final String summary;
@@ -23,6 +27,8 @@ class Article {
     return Article(
       id: json['id'] as int,
       feedId: json['feed_id'] as int,
+      sourceTitle: json['source_title'] as String? ?? '',
+      sourceUrl: json['source_url'] as String? ?? '',
       title: json['title'] as String? ?? '无标题',
       content: json['content'] as String? ?? '',
       summary: json['summary'] as String? ?? '',

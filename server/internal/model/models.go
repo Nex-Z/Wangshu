@@ -7,6 +7,7 @@ type Feed struct {
 	URL         string    `json:"url" gorm:"not null;uniqueIndex"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
+	SortOrder   int       `json:"sort_order"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 	Articles    []Article `json:"articles,omitempty"`

@@ -1,18 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _defaultBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8080/api',
-);
+import 'api_settings.dart';
 
 final dioProvider = Provider<Dio>((ref) {
-  return Dio(
+  final settings = ref
+      .watch(apiSettingsProvider)
+      .maybeWhen(data: (settings) => settings, orElse: defaultApiSettings);
+  final dio = Dio(
     BaseOptions(
-      baseUrl: _defaultBaseUrl,
+      baseUrl: settings.baseUrl,
       connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 60),
       headers: {'Content-Type': 'application/json'},
     ),
   );
+  ref.onDispose(dio.close);
+  return dio;
 });

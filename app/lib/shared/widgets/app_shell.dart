@@ -21,7 +21,7 @@ class AppShell extends StatelessWidget {
           NavigationDestination(
             selectedIcon: Icon(Icons.view_stream_rounded),
             icon: Icon(Icons.view_stream_outlined),
-            label: '浏览',
+            label: '订阅',
           ),
           NavigationDestination(
             selectedIcon: Icon(Icons.travel_explore_rounded),
@@ -39,6 +39,9 @@ class AppShell extends StatelessWidget {
   }
 
   int _selectedIndexFor(String location) {
+    if (location.startsWith('/subscriptions')) {
+      return 0;
+    }
     if (location.startsWith('/explore')) {
       return 1;
     }
@@ -51,7 +54,7 @@ class AppShell extends StatelessWidget {
   void _goToTab(BuildContext context, int index) {
     switch (index) {
       case 0:
-        context.go('/browse');
+        context.go('/subscriptions');
         return;
       case 1:
         context.go('/explore');

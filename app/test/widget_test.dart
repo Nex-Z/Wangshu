@@ -19,7 +19,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('浏览'), findsWidgets);
+    expect(find.text('订阅'), findsWidgets);
     expect(find.text('探索'), findsOneWidget);
     expect(find.text('我的'), findsOneWidget);
   });
@@ -32,13 +32,28 @@ class _FakeBrowseRepository extends BrowseRepository {
   Future<List<Feed>> getFeeds() async => [];
 
   @override
-  Future<Feed> addFeed(String url) {
+  Future<Feed> addFeed({required String title, required String url}) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<void> deleteFeed(int feedId) async {}
 
   @override
   Future<List<Article>> getArticles(int feedId) async => [];
 
   @override
+  Future<List<Article>> getTimelineArticles() async => [];
+
+  @override
   Future<List<Article>> refreshFeed(int feedId) async => [];
+
+  @override
+  Future<Feed> updateFeed({
+    required int feedId,
+    required String title,
+    required String url,
+  }) {
+    throw UnimplementedError();
+  }
 }
